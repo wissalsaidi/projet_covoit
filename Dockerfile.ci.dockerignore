@@ -1,0 +1,3 @@
+# Contexte de build minimal pour Dockerfile.ci : uniquement le jar
+*
+!target/*.jar

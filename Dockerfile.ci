@@ -1,0 +1,9 @@
+# Image utilisée par le pipeline Jenkins : le jar est déjà construit et testé par Maven,
+# on se contente de le copier dans une image JRE légère.
+FROM eclipse-temurin:21-jre
+WORKDIR /app
+RUN useradd --system --no-create-home covourca
+COPY target/*.jar app.jar
+USER covourca
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "app.jar"]

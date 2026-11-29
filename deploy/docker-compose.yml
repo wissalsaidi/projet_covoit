@@ -1,0 +1,39 @@
+# Déploiement préprod (10.11.14.242) et prod (10.11.14.243).
+# Copié par Jenkins dans ~/covourca/ sur le serveur ; les secrets sont dans ~/covourca/.env
+# (MYSQL_ROOT_PASSWORD, MYSQL_PASSWORD, REGISTRY, TAG), qui n'est pas versionné.
+name: covourca
+
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?MYSQL_ROOT_PASSWORD manquant dans .env}
+      MYSQL_DATABASE: covourca
+      MYSQL_USER: covourca
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?MYSQL_PASSWORD manquant dans .env}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  app:
+    image: ${REGISTRY:-10.11.14.241:5000}/covourca:${TAG:-latest}
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/covourca?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Europe/Paris
+      SPRING_DATASOURCE_USERNAME: covourca
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD}
+      SPRING_THYMELEAF_CACHE: "true"
+      JAVA_TOOL_OPTIONS: "-Xmx384m"
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+volumes:
+  mysql_data:
