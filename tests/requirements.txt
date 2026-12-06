@@ -1,0 +1,4 @@
+pytest
+pytest-playwright==0.5.2
+playwright==1.48.0
+locust==2.31.8
