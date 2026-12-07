@@ -1,9 +1,14 @@
+import os
 import re
 import uuid
 
-from locust import HttpUser, between, task
+from locust import HttpUser, LoadTestShape, between, task
 
 MOT_DE_PASSE = "secret123"
+
+# paliers d'utilisateurs, modifiables pour chercher la limite (ex : PALIERS=50,100,150)
+PALIERS = [int(n) for n in os.environ.get("PALIERS", "10,25,50").split(",")]
+DUREE_PALIER = int(os.environ.get("DUREE_PALIER", "20"))
 
 
 def extraire_csrf(html):
@@ -56,3 +61,11 @@ class CovoitUser(HttpUser):
     @task(1)
     def profil(self):
         self.get_verifie("/profil")
+
+
+class MonteeEnCharge(LoadTestShape):
+    def tick(self):
+        palier = int(self.get_run_time() // DUREE_PALIER)
+        if palier >= len(PALIERS):
+            return None
+        return (PALIERS[palier], 5)
