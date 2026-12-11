@@ -60,4 +60,4 @@ docker compose version
 docker run --rm hello-world | grep -m1 "Hello from Docker"
 docker info 2>/dev/null | grep -A1 "Insecure Registries"
 echo
-echo "OK. Déconnecte-toi / reconnecte-toi (ou 'newgrp docker') pour utiliser docker sans sudo en tant que $TARGET_USER."
+echo "Docker installé. Ouvrir un nouveau terminal (ou lancer 'newgrp docker') pour utiliser docker sans sudo en tant que $TARGET_USER."
