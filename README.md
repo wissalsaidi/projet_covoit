@@ -54,6 +54,34 @@ Il faut avoir Java 21, Maven (ou utiliser le wrapper fourni) et une instance MyS
 
 Par défaut l'application essaie de se connecter à `localhost:3306` avec l'utilisateur `root` et le mot de passe `root` (voir `application.properties`). Si votre installation MySQL est configurée différemment, surchargez les variables d'environnement `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` et `SPRING_DATASOURCE_PASSWORD`.
 
+## Intégration continue et tests
+
+Le projet est livré par un pipeline Jenkins (`Jenkinsfile`) : compilation et tests Maven, image Docker
+(`Dockerfile.ci`) poussée dans un registre privé, déploiement en préproduction, tests Playwright,
+validation manuelle, déploiement en production puis test de charge Locust. Le détail est dans le rapport du TP.
+
+| Fichier / dossier            | Rôle                                                   |
+| ---------------------------- | ------------------------------------------------------ |
+| `Jenkinsfile`                | Définition du pipeline                                 |
+| `Dockerfile.ci`              | Image construite à partir du jar déjà testé            |
+| `deploy/docker-compose.yml`  | Déploiement sur la préproduction et la production      |
+| `scripts/install-docker.sh`  | Installation de Docker sur les machines                |
+| `tests/e2e/`                 | Tests fonctionnels Playwright                          |
+| `tests/load/`                | Test de charge Locust                                  |
+
+Pour lancer les tests en local :
+
+```bash
+# tests unitaires (base H2 en mémoire, pas besoin de MySQL)
+./mvnw test
+
+# tests Playwright et Locust, contre l'application lancée avec docker compose
+pip install -r tests/requirements.txt
+playwright install chromium
+BASE_URL=http://localhost:8080 pytest tests/e2e -v
+locust -f tests/load/locustfile.py --headless --host http://localhost:8080
+```
+
 ## Pages et routes principales
 
 | Route              | Description                                            |
